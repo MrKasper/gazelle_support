@@ -1,21 +1,16 @@
 import requests
 import base64
-import io
-from PIL import Image
 import re
 import config
-
-# Больше никаких easyocr и torch!
 
 def extract_text_from_image(image_bytes: bytes) -> str:
     """Распознает текст через облачный Yandex Vision (быстро, не грузит сервер)."""
     url = "https://ocr.api.cloud.yandex.net/ocr/v1/recognizeText"
     
-    # Кодируем картинку в base64
     encoded_image = base64.b64encode(image_bytes).decode('utf-8')
     
     headers = {
-        "Authorization": f"Api-Key {config.YANDEX_GEO_KEY}",
+        "Authorization": f"Api-Key {config.YANDEX_OCR_KEY}", # <--- ИСПОЛЬЗУЕМ КЛЮЧ ДЛЯ OCR
         "x-folder-id": config.YANDEX_FOLDER_ID,
         "Content-Type": "application/json"
     }
@@ -23,7 +18,7 @@ def extract_text_from_image(image_bytes: bytes) -> str:
     payload = {
         "mimeType": "image/jpeg",
         "languageCodes": ["ru", "en"],
-        "model": "page", # Модель для документов
+        "model": "page",
         "content": encoded_image
     }
     
@@ -32,7 +27,6 @@ def extract_text_from_image(image_bytes: bytes) -> str:
         response.raise_for_status()
         data = response.json()
         
-        # В ответе Яндекс возвращает массив блоков текста
         text_blocks = []
         for block in data.get("result", {}).get("textAnnotation", {}).get("blocks", []):
             for line in block.get("lines", []):
@@ -43,9 +37,8 @@ def extract_text_from_image(image_bytes: bytes) -> str:
         print(f"Ошибка Yandex Vision: {e}")
         raise RuntimeError(f"Не удалось распознать текст: {e}")
 
+# Функция parse_data остается без изменений (вставьте ее сюда, она не меняется)
 def parse_data(text: str, default_city: str = "Ижевск") -> tuple[list[dict], str]:
-    # --- ЭТУ ФУНКЦИЮ ОСТАВЛЯЕМ БЕЗ ИЗМЕНЕНИЙ ---
-    # (Вставьте сюда вашу текущую функцию parse_data, которая у вас уже работает)
     results = []
     lines = [line.strip() for line in text.split('\n') if line.strip()]
     current_client = "Неизвестный клиент"

@@ -1,0 +1,7 @@
+vkbottle>=4.6.0
+python-dotenv>=1.0.1
+Pillow>=10.4.0
+mapricot>=0.15.0
+easyocr>=1.7.1
+numpy>=1.26.4
+aiohttp>=3.9.0
